@@ -375,7 +375,7 @@
     size.h = canvas.height;
     size.scaleX = canvas.width / rect.width;
     size.scaleY = canvas.height / rect.height;
-    state.ball.r = Math.max(10, Math.min(15, size.w * .024));
+    state.ball.r = Math.max(15, Math.min(22, size.w * .034));
     if (state.status === 'ready' || state.status === 'done') placeBall();
   }
 
@@ -455,7 +455,7 @@
   function pointerDown(e) {
     if (!canShoot()) return;
     const p = getPointer(e);
-    if (distance(p, state.ball) > state.ball.r * 4.2) return;
+    if (distance(p, state.ball) > state.ball.r * 4.8) return;
     e.preventDefault();
     state.swinging = true;
     state.swingStart = p;
@@ -477,11 +477,17 @@
     const p = state.swingNow || getPointer(e);
     const dx = p.x - state.swingStart.x;
     const dy = p.y - state.swingStart.y;
-    const swing = Math.min(Math.hypot(dx, dy), size.w * .34);
-    if (swing > size.w * .025) {
-      const power = .038;
-      state.ball.vx = dx * power;
-      state.ball.vy = dy * power;
+    const rawSwing = Math.hypot(dx, dy);
+    const minSwing = size.w * .018;
+    const maxSwing = size.w * .26;
+    const swing = Math.min(rawSwing, maxSwing);
+    if (swing > minSwing) {
+      const angle = Math.atan2(dy, dx);
+      const t = Math.min(1, swing / maxSwing);
+      const softened = t * t * (3 - 2 * t);
+      const speed = 1.25 + softened * 5.1;
+      state.ball.vx = Math.cos(angle) * speed;
+      state.ball.vy = Math.sin(angle) * speed;
       state.strokes += 1;
       setMessage('転がりを見守り中...', 'OK');
       updateUi();
@@ -536,9 +542,9 @@
     }
 
     const cup = point(h.cup);
-    const cupR = Math.max(15, size.w * .031);
+    const cupR = Math.max(23, size.w * .052);
     const speed = Math.hypot(b.vx, b.vy);
-    if (distance(b, cup) < cupR && speed < .92) {
+    if (distance(b, cup) < cupR && speed < 1.25) {
       b.x = cup.x;
       b.y = cup.y;
       b.vx = 0;
@@ -746,7 +752,7 @@
   function drawCup() {
     const cup = point(hole().cup);
     const flagH = size.h * .08;
-    const cupR = Math.max(14, size.w * .03);
+    const cupR = Math.max(22, size.w * .05);
     ctx.strokeStyle = '#f7f7ee';
     ctx.lineWidth = Math.max(3, size.w * .006);
     ctx.beginPath();
@@ -789,7 +795,7 @@
     const start = state.swingStart;
     const dx = state.swingNow.x - start.x;
     const dy = state.swingNow.y - start.y;
-    const len = Math.min(Math.hypot(dx, dy), size.w * .28);
+    const len = Math.min(Math.hypot(dx, dy), size.w * .24);
     const angle = Math.atan2(dy, dx);
     const end = {
       x: state.ball.x + Math.cos(angle) * len * 1.05,

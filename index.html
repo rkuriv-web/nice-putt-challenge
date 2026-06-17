@@ -478,14 +478,14 @@
     const dx = p.x - state.swingStart.x;
     const dy = p.y - state.swingStart.y;
     const rawSwing = Math.hypot(dx, dy);
-    const minSwing = size.w * .018;
-    const maxSwing = size.w * .26;
+    const minSwing = Math.max(28, size.w * .05);
+    const maxSwing = size.w * .34;
     const swing = Math.min(rawSwing, maxSwing);
     if (swing > minSwing) {
       const angle = Math.atan2(dy, dx);
-      const t = Math.min(1, swing / maxSwing);
+      const t = Math.min(1, (swing - minSwing) / (maxSwing - minSwing));
       const softened = t * t * (3 - 2 * t);
-      const speed = 1.25 + softened * 5.1;
+      const speed = .45 + softened * 3.35;
       state.ball.vx = Math.cos(angle) * speed;
       state.ball.vy = Math.sin(angle) * speed;
       state.strokes += 1;
